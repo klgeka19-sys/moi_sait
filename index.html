@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ZHEKA CODE</title>
+  <style>
+    /* --- CSS: КРАСОТА И ДИЗАЙН САЙТА --- */
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+    body { background-color: #0b0f19; color: #ffffff; display: flex; flex-direction: column; min-height: 100vh; }
+
+    /* Шапка сайта */
+    header {
+      background: linear-gradient(135deg, #1a103c 0%, #091e3a 100%);
+      border-bottom: 2px solid #00e5ff;
+      padding: 25px;
+      text-align: center;
+      box-shadow: 0 4px 20px rgba(0, 229, 255, 0.2);
+    }
+    header h1 {
+      font-size: 32px;
+      letter-spacing: 4px;
+      color: #00e5ff;
+      text-shadow: 0 0 12px rgba(0, 229, 255, 0.8);
+    }
+
+    /* Основной контейнер (Меню слева + Окно справа) */
+    .container { display: flex; flex: 1; }
+
+    /* Боковое меню */
+    .sidebar {
+      width: 220px;
+      background-color: #111827;
+      border-right: 1px solid #1f2937;
+      padding: 20px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .menu-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: #9ca3af;
+      padding: 14px 16px;
+      text-align: left;
+      font-size: 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .menu-btn:hover { background-color: #1f2937; color: #ffffff; }
+    /* Активная (нажатая) кнопка */
+    .menu-btn.active {
+      background-color: rgba(0, 229, 255, 0.15);
+      border-color: #00e5ff;
+      color: #00e5ff;
+      font-weight: bold;
+    }
+
+    /* Центральная область с контентом */
+    .content { flex: 1; padding: 25px; }
+    .section { display: none; } /* По умолчанию все разделы спрятаны */
+    .section.active { display: block; animation: fadeIn 0.3s; } /* Показываем только выбранный */
+
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    /* Оформление плеера и карточек */
+    .player-box {
+      background-color: #111827;
+      border: 1px solid #374151;
+      border-radius: 14px;
+      padding: 20px;
+      max-width: 750px;
+    }
+    video, audio { width: 100%; border-radius: 10px; margin-top: 15px; outline: none; }
+    .upload-label {
+      display: inline-block;
+      margin-top: 15px;
+      padding: 10px 18px;
+      background-color: #00e5ff;
+      color: #000000;
+      font-weight: bold;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    input[type="file"] { display: none; }
+
+    /* Адаптация под телефон (Android / iPhone) */
+    @media (max-width: 700px) {
+      .container { flex-direction: column; }
+      .sidebar {
+        width: 100%;
+        flex-direction: row;
+        overflow-x: auto;
+        border-right: none;
+        border-bottom: 1px solid #1f2937;
+        padding: 10px;
+      }
+      .menu-btn { padding: 10px 14px; font-size: 14px; white-space: nowrap; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. ВЕРХНЯЯ ШАПКА -->
+  <header>
+    <h1>ZHEKA CODE</h1>
+  </header>
+
+  <div class="container">
+    <!-- 2. БОКОВОЕ МЕНЮ (КНОПКИ ПЕРЕКЛЮЧЕНИЯ) -->
+    <nav class="sidebar">
+      <button class="menu-btn active" onclick="openTab('videos', this)">🎬 Видео</button>
+      <button class="menu-btn" onclick="openTab('music', this)">🎵 Музыка</button>
+      <button class="menu-btn" onclick="openTab('images', this)">🖼️ Картинки</button>
+      <button class="menu-btn" onclick="openTab('codes', this)">💻 Коды</button>
+      <button class="menu-btn" onclick="openTab('chat', this)">💬 Общение</button>
+    </nav>
+
+    <!-- 3. ОКНА РАЗДЕЛОВ (МЕНЯЮТСЯ ПРИ НАЖАТИИ) -->
+    <main class="content">
+
+      <!-- РАЗДЕЛ ВИДЕО -->
+      <div id="videos" class="section active">
+        <h2>Видеоплеер</h2>
+        <div class="player-box">
+          <p>Выбери видеофайл с компьютера или телефона, чтобы запустить в плеере:</p>
+          <label class="upload-label">
+            📂 Загрузить видео
+            <input type="file" accept="video/*" onchange="playVideo(event)">
+          </label>
+          <video id="videoPlayer" controls></video>
+        </div>
+      </div>
+
+      <!-- РАЗДЕЛ МУЗЫКА -->
+      <div id="music" class="section">
+        <h2>Музыкальный плеер</h2>
+        <div class="player-box">
+          <p>Выбери MP3-трек, чтобы послушать:</p>
+          <label class="upload-label">
+            🎧 Выбрать трек
+            <input type="file" accept="audio/*" onchange="playMusic(event)">
+          </label>
+          <audio id="audioPlayer" controls></audio>
+        </div>
+      </div>
+
+      <!-- РАЗДЕЛ КАРТИНКИ -->
+      <div id="images" class="section">
+        <h2>Галерея картинок</h2>
+        <div class="player-box">
+          <p>Здесь будут твои аниме-арты и превью.</p>
+        </div>
+      </div>
+
+      <!-- РАЗДЕЛ КОДЫ -->
+      <div id="codes" class="section">
+        <h2>Мои коды и промпты</h2>
+        <div class="player-box">
+          <p>Здесь можно разместить твои HTML-шаблоны, ссылки на ботов и промпты.</p>
+        </div>
+      </div>
+
+      <!-- РАЗДЕЛ ОБЩЕНИЕ -->
+      <div id="chat" class="section">
+        <h2>Общение и соцсети</h2>
+        <div class="player-box">
+          <p>Сюда добавим кнопки перехода в твой Telegram-канал, TikTok, Instagram и чат с ботами.</p>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- --- JAVASCRIPT: МОЗГИ САЙТА (ОЖИВЛЯЮТ КНОПКИ И ПЛЕЕР) --- -->
+  <script>
+    // Функция переключения вкладок в меню
+    function openTab(sectionId, clickedButton) {
+      // 1. Прячем все разделы
+      let allSections = document.querySelectorAll('.section');
+      allSections.forEach(sec => sec.classList.remove('active'));
+
+      // 2. Убираем подсветку со всех кнопок меню
+      let allButtons = document.querySelectorAll('.menu-btn');
+      allButtons.forEach(btn => btn.classList.remove('active'));
+
+      // 3. Показываем нужный раздел и подсвечиваем нажатую кнопку
+      document.getElementById(sectionId).classList.add('active');
+      clickedButton.classList.add('active');
+    }
+
+    // Функция запуска выбранного видео в плеере
+    function playVideo(event) {
+      let file = event.target.files[0];
+      if (file) {
+        let player = document.getElementById('videoPlayer');
+        player.src = URL.createObjectURL(file);
+        player.play();
+      }
+    }
+
+    // Функция запуска выбранной музыки в плеере
+    function playMusic(event) {
+      let file = event.target.files[0];
+      if (file) {
+        let player = document.getElementById('audioPlayer');
+        player.src = URL.createObjectURL(file);
+        player.play();
+      }
+    }
+  </script>
+
+</body>
+</html>
