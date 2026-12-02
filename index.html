@@ -1,218 +1,332 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ZHEKA CODE</title>
+  <title>Anime AI</title>
   <style>
-    /* --- CSS: КРАСОТА И ДИЗАЙН САЙТА --- */
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
-    body { background-color: #0b0f19; color: #ffffff; display: flex; flex-direction: column; min-height: 100vh; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    body { background-color: #f3f4f6; display: flex; flex-direction: column; min-height: 100vh; }
 
-    /* Шапка сайта */
-    header {
-      background: linear-gradient(135deg, #1a103c 0%, #091e3a 100%);
-      border-bottom: 2px solid #00e5ff;
-      padding: 25px;
-      text-align: center;
-      box-shadow: 0 4px 20px rgba(0, 229, 255, 0.2);
+    /* ВЕРХНЯЯ СИНЯЯ ШАПКА */
+    .top-header {
+      background-color: #1d6bf3;
+      color: #ffffff;
+      height: 60px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
     }
-    header h1 {
-      font-size: 32px;
-      letter-spacing: 4px;
-      color: #00e5ff;
-      text-shadow: 0 0 12px rgba(0, 229, 255, 0.8);
+    .brand-title { font-size: 20px; font-weight: 700; white-space: nowrap; }
+    
+    .search-bar {
+      flex: 1;
+      max-width: 480px;
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 6px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .search-bar input {
+      border: none;
+      outline: none;
+      width: 100%;
+      font-size: 14px;
+      color: #111827;
     }
 
-    /* Основной контейнер (Меню слева + Окно справа) */
-    .container { display: flex; flex: 1; }
+    .header-actions { display: flex; align-items: center; gap: 10px; }
+    .avatar-circle {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: #0f172a; color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: bold;
+    }
+    .signin-btn {
+      background: #0f172a;
+      color: #ffffff;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
 
-    /* Боковое меню */
+    /* ОСНОВНАЯ ЧАСТЬ */
+    .main-wrapper {
+      flex: 1;
+      display: flex;
+      background: #ffffff;
+      padding: 20px;
+      gap: 20px;
+    }
+
+    /* Темное боковое меню */
     .sidebar {
       width: 220px;
-      background-color: #111827;
-      border-right: 1px solid #1f2937;
-      padding: 20px 10px;
+      background-color: #0b1120;
+      border-radius: 12px;
+      padding: 14px 10px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 6px;
     }
-    .menu-btn {
+    .nav-btn {
       background: transparent;
-      border: 1px solid transparent;
-      color: #9ca3af;
-      padding: 14px 16px;
+      border: none;
+      color: #cbd5e1;
+      padding: 11px 14px;
+      border-radius: 8px;
       text-align: left;
-      font-size: 16px;
-      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 500;
       cursor: pointer;
-      transition: 0.2s;
       display: flex;
       align-items: center;
       gap: 10px;
+      transition: 0.2s;
     }
-    .menu-btn:hover { background-color: #1f2937; color: #ffffff; }
-    /* Активная (нажатая) кнопка */
-    .menu-btn.active {
-      background-color: rgba(0, 229, 255, 0.15);
-      border-color: #00e5ff;
-      color: #00e5ff;
-      font-weight: bold;
+    .nav-btn:hover { background-color: #1e293b; color: #ffffff; }
+    .nav-btn.active {
+      background-color: #0ea5e9;
+      color: #0b1120;
+      font-weight: 700;
     }
 
-    /* Центральная область с контентом */
-    .content { flex: 1; padding: 25px; }
-    .section { display: none; } /* По умолчанию все разделы спрятаны */
-    .section.active { display: block; animation: fadeIn 0.3s; } /* Показываем только выбранный */
-
-    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-
-    /* Оформление плеера и карточек */
-    .player-box {
-      background-color: #111827;
-      border: 1px solid #374151;
-      border-radius: 14px;
+    /* Правая белая панель с плеером */
+    .workspace {
+      flex: 1;
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
       padding: 20px;
-      max-width: 750px;
+      display: flex;
+      flex-direction: column;
     }
-    video, audio { width: 100%; border-radius: 10px; margin-top: 15px; outline: none; }
-    .upload-label {
-      display: inline-block;
-      margin-top: 15px;
-      padding: 10px 18px;
-      background-color: #00e5ff;
-      color: #000000;
-      font-weight: bold;
+    .tab-content { display: none; flex-direction: column; flex: 1; }
+    .tab-content.active { display: flex; }
+
+    .workspace-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .workspace-title { font-size: 15px; font-weight: 600; color: #111827; display: flex; align-items: center; gap: 8px; }
+    .badge-ready {
+      background: #f3f4f6;
+      color: #6b7280;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 12px;
+    }
+    .upload-btn {
+      background: #ffffff;
+      border: 1px solid #d1d5db;
+      color: #111827;
+      padding: 6px 14px;
       border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
+    .upload-btn:hover { background: #f9fafb; }
     input[type="file"] { display: none; }
 
-    /* Адаптация под телефон (Android / iPhone) */
-    @media (max-width: 700px) {
-      .container { flex-direction: column; }
-      .sidebar {
-        width: 100%;
-        flex-direction: row;
-        overflow-x: auto;
-        border-right: none;
-        border-bottom: 1px solid #1f2937;
-        padding: 10px;
-      }
-      .menu-btn { padding: 10px 14px; font-size: 14px; white-space: nowrap; }
+    /* Окно плеера */
+    .player-screen {
+      flex: 1;
+      min-height: 360px;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      background: #f9fafb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+    video { width: 100%; height: 100%; max-height: 450px; background: #000000; display: none; }
+    .placeholder-icon { font-size: 36px; color: #9ca3af; }
+
+    /* Нижняя панель управления под плеером */
+    .player-controls {
+      margin-top: 14px;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .ctrl-btn {
+      background: none; border: none; font-size: 16px; cursor: pointer; color: #374151;
+    }
+    .progress-bar {
+      flex: 1; height: 5px; background: #e5e7eb; border-radius: 4px; overflow: hidden;
+    }
+    .progress-fill { width: 35%; height: 100%; background: #1d6bf3; }
+    .time-text { font-size: 12px; color: #6b7280; }
+
+    /* НИЖНЯЯ РОЗОВАЯ ПАНЕЛЬ С СОЦСЕТЯМИ */
+    .bottom-footer {
+      background-color: #d9007b;
+      color: #ffffff;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+    }
+    .social-link {
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .social-link:hover { text-decoration: underline; }
+
+    /* Адаптация под телефоны */
+    @media (max-width: 768px) {
+      .main-wrapper { flex-direction: column; padding: 12px; }
+      .sidebar { width: 100%; flex-direction: row; overflow-x: auto; }
+      .nav-btn { white-space: nowrap; }
+      .search-bar { display: none; }
     }
   </style>
 </head>
 <body>
 
-  <!-- 1. ВЕРХНЯЯ ШАПКА -->
-  <header>
-    <h1>ZHEKA CODE</h1>
+  <!-- 1. ВЕРХНЯЯ СИНЯЯ ШАПКА -->
+  <header class="top-header">
+    <div class="brand-title">Anime AI</div>
+    <div class="search-bar">
+      <span>🔍</span>
+      <input type="text" placeholder="Search...">
+    </div>
+    <div class="header-actions">
+      <div class="avatar-circle">G</div>
+      <button class="signin-btn" onclick="alert('Вход в аккаунт скоро будет подключен!')">👤 Sign In</button>
+    </div>
   </header>
 
-  <div class="container">
-    <!-- 2. БОКОВОЕ МЕНЮ (КНОПКИ ПЕРЕКЛЮЧЕНИЯ) -->
-    <nav class="sidebar">
-      <button class="menu-btn active" onclick="openTab('videos', this)">🎬 Видео</button>
-      <button class="menu-btn" onclick="openTab('music', this)">🎵 Музыка</button>
-      <button class="menu-btn" onclick="openTab('images', this)">🖼️ Картинки</button>
-      <button class="menu-btn" onclick="openTab('codes', this)">💻 Коды</button>
-      <button class="menu-btn" onclick="openTab('chat', this)">💬 Общение</button>
-    </nav>
+  <!-- 2. ОСНОВНОЙ ЭКРАН -->
+  <div class="main-wrapper">
+    <aside class="sidebar">
+      <button class="nav-btn active" onclick="switchTab('video', this)">🎬 Video</button>
+      <button class="nav-btn" onclick="switchTab('music', this)">🎵 Music</button>
+      <button class="nav-btn" onclick="switchTab('blogs', this)">📰 Blogs</button>
+      <button class="nav-btn" onclick="switchTab('chat', this)">💬 Community Chat</button>
+      <button class="nav-btn" onclick="switchTab('ai', this)">✨ AI Assistant</button>
+      <button class="nav-btn" onclick="switchTab('links', this)">📎 Links</button>
+    </aside>
 
-    <!-- 3. ОКНА РАЗДЕЛОВ (МЕНЯЮТСЯ ПРИ НАЖАТИИ) -->
-    <main class="content">
-
-      <!-- РАЗДЕЛ ВИДЕО -->
-      <div id="videos" class="section active">
-        <h2>Видеоплеер</h2>
-        <div class="player-box">
-          <p>Выбери видеофайл с компьютера или телефона, чтобы запустить в плеере:</p>
-          <label class="upload-label">
-            📂 Загрузить видео
-            <input type="file" accept="video/*" onchange="playVideo(event)">
+    <main class="workspace">
+      <div id="video" class="tab-content active">
+        <div class="workspace-top">
+          <div class="workspace-title">Video Player <span class="badge-ready">Ready</span></div>
+          <label class="upload-btn">
+            ⬆️ Upload
+            <input type="file" accept="video/*" onchange="loadVideo(event)">
           </label>
-          <video id="videoPlayer" controls></video>
+        </div>
+
+        <div class="player-screen">
+          <span id="videoPlaceholder" class="placeholder-icon">▶️</span>
+          <video id="mainVideo" controls></video>
+        </div>
+
+        <div class="player-controls">
+          <button class="ctrl-btn" onclick="togglePlay()">⏯️</button>
+          <div class="progress-bar"><div class="progress-fill"></div></div>
+          <span class="time-text">00:00 / 00:00</span>
         </div>
       </div>
 
-      <!-- РАЗДЕЛ МУЗЫКА -->
-      <div id="music" class="section">
-        <h2>Музыкальный плеер</h2>
-        <div class="player-box">
-          <p>Выбери MP3-трек, чтобы послушать:</p>
-          <label class="upload-label">
-            🎧 Выбрать трек
-            <input type="file" accept="audio/*" onchange="playMusic(event)">
+      <div id="music" class="tab-content">
+        <div class="workspace-top">
+          <div class="workspace-title">Music Player <span class="badge-ready">Ready</span></div>
+          <label class="upload-btn">
+            ⬆️ Upload MP3
+            <input type="file" accept="audio/*" onchange="loadAudio(event)">
           </label>
-          <audio id="audioPlayer" controls></audio>
+        </div>
+        <div class="player-screen" style="flex-direction: column; gap: 15px;">
+          <span style="font-size: 40px;">🎧</span>
+          <audio id="mainAudio" controls style="width: 80%;"></audio>
         </div>
       </div>
 
-      <!-- РАЗДЕЛ КАРТИНКИ -->
-      <div id="images" class="section">
-        <h2>Галерея картинок</h2>
-        <div class="player-box">
-          <p>Здесь будут твои аниме-арты и превью.</p>
-        </div>
+      <div id="blogs" class="tab-content">
+        <div class="workspace-top"><div class="workspace-title">Blogs & Posts</div></div>
+        <div class="player-screen"><p style="color:#6b7280;">Здесь будут твои посты и новости по аниме.</p></div>
       </div>
 
-      <!-- РАЗДЕЛ КОДЫ -->
-      <div id="codes" class="section">
-        <h2>Мои коды и промпты</h2>
-        <div class="player-box">
-          <p>Здесь можно разместить твои HTML-шаблоны, ссылки на ботов и промпты.</p>
-        </div>
+      <div id="chat" class="tab-content">
+        <div class="workspace-top"><div class="workspace-title">Community Chat</div></div>
+        <div class="player-screen"><p style="color:#6b7280;">Чат для общения подписчиков.</p></div>
       </div>
 
-      <!-- РАЗДЕЛ ОБЩЕНИЕ -->
-      <div id="chat" class="section">
-        <h2>Общение и соцсети</h2>
-        <div class="player-box">
-          <p>Сюда добавим кнопки перехода в твой Telegram-канал, TikTok, Instagram и чат с ботами.</p>
-        </div>
+      <div id="ai" class="tab-content">
+        <div class="workspace-top"><div class="workspace-title">AI Assistant</div></div>
+        <div class="player-screen"><p style="color:#6b7280;">Здесь можно встроить твоих аниме-ботов (Шин и Лена).</p></div>
       </div>
 
+      <div id="links" class="tab-content">
+        <div class="workspace-top"><div class="workspace-title">Links</div></div>
+        <div class="player-screen"><p style="color:#6b7280;">Полезные ссылки, промпты и товары.</p></div>
+      </div>
     </main>
   </div>
 
-  <!-- --- JAVASCRIPT: МОЗГИ САЙТА (ОЖИВЛЯЮТ КНОПКИ И ПЛЕЕР) --- -->
+  <!-- 3. НИЖНЯЯ РОЗОВАЯ ПАНЕЛЬ -->
+  <footer class="bottom-footer">
+    <a href="https://instagram.com" target="_blank" class="social-link">📷 Instagram</a>
+    <a href="https://t.me" target="_blank" class="social-link">✈️ Telegram</a>
+  </footer>
+
+  <!-- JAVASCRIPT -->
   <script>
-    // Функция переключения вкладок в меню
-    function openTab(sectionId, clickedButton) {
-      // 1. Прячем все разделы
-      let allSections = document.querySelectorAll('.section');
-      allSections.forEach(sec => sec.classList.remove('active'));
-
-      // 2. Убираем подсветку со всех кнопок меню
-      let allButtons = document.querySelectorAll('.menu-btn');
-      allButtons.forEach(btn => btn.classList.remove('active'));
-
-      // 3. Показываем нужный раздел и подсвечиваем нажатую кнопку
-      document.getElementById(sectionId).classList.add('active');
-      clickedButton.classList.add('active');
+    function switchTab(tabId, btn) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      btn.classList.add('active');
     }
 
-    // Функция запуска выбранного видео в плеере
-    function playVideo(event) {
-      let file = event.target.files[0];
+    function loadVideo(event) {
+      const file = event.target.files[0];
       if (file) {
-        let player = document.getElementById('videoPlayer');
-        player.src = URL.createObjectURL(file);
-        player.play();
+        const video = document.getElementById('mainVideo');
+        const placeholder = document.getElementById('videoPlaceholder');
+        video.src = URL.createObjectURL(file);
+        placeholder.style.display = 'none';
+        video.style.display = 'block';
+        video.play();
       }
     }
 
-    // Функция запуска выбранной музыки в плеере
-    function playMusic(event) {
-      let file = event.target.files[0];
-      if (file) {
-        let player = document.getElementById('audioPlayer');
-        player.src = URL.createObjectURL(file);
-        player.play();
-      }
-    }
-  </script>
-
-</body>
-</html>
+    function togglePlay() {
+const video = document.getElementById('mainVideo');
+if (video.src) {
+video.paused ? video.play() : video.pause();
+}
+}
+function loadAudio(event) {
+const file = event.target.files[0];
+if (file) {
+const audio = document.getElementById('mainAudio');
+audio.src = URL.createObjectURL(file);
+audio.play();
+}
