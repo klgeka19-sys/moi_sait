@@ -212,14 +212,14 @@
   <header class="top-header">
     <div class="brand-title">Anime AI</div>
     <div class="search-bar">
-      <span>🔍</span>
-      <input type="text" placeholder="Search...">
-    </div>
-    <div class="header-actions">
-      <div class="avatar-circle">G</div>
-      <button class="signin-btn" onclick="alert('Вход в аккаунт скоро будет подключен!')">👤 Sign In</button>
-    </div>
-  </header>
+  <span>🔍</span>
+  <input type="text" placeholder="Search...">
+</div>
+<div class="header-actions">
+  <div class="avatar-circle" id="userAvatar">G</div>
+  <button class="signin-btn" id="authBtn" onclick="openAuth()">👤 Sign In</button>
+</div>
+</header>
 
   <!-- 2. ОСНОВНОЙ ЭКРАН -->
   <div class="main-wrapper">
@@ -332,5 +332,51 @@ audio.play();
     }
  }
   </script>
+  <!-- ОКНО ВХОДА В АККАУНТ -->
+<div id="authModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.75); justify-content:center; align-items:center; z-index:9999;">
+  <div style="background:#1e293b; color:white; padding:25px; border-radius:12px; width:300px; text-align:center; border:1px solid #38bdf8;">
+    <h3 style="margin-top:0;">Вход в аккаунт</h3>
+    <input type="text" id="loginInput" placeholder="Введите имя или Email" style="width:90%; padding:10px; margin-bottom:15px; border-radius:6px; border:none;">
+    <br>
+    <button onclick="loginUser()" style="background:#38bdf8; color:#0f172a; border:none; padding:10px 20px; border-radius:6px; font-weight:bold; cursor:pointer;">Войти</button>
+    <button onclick="closeAuth()" style="background:transparent; color:#94a3b8; border:none; padding:10px; cursor:pointer;">Отмена</button>
+  </div>
+</div>
+
+<script>
+  window.addEventListener('DOMContentLoaded', () => {
+    const savedUser = localStorage.getItem('animeAiUser');
+    if (savedUser) showLoggedIn(savedUser);
+  });
+
+  function openAuth() {
+    if (localStorage.getItem('animeAiUser')) {
+      if (confirm('Выйти из аккаунта?')) {
+        localStorage.removeItem('animeAiUser');
+        location.reload();
+      }
+    } else {
+      document.getElementById('authModal').style.display = 'flex';
+    }
+  }
+
+  function closeAuth() {
+    document.getElementById('authModal').style.display = 'none';
+  }
+
+  function loginUser() {
+    const name = document.getElementById('loginInput').value.trim();
+    if (!name) return alert('Напиши хотя бы имя!');
+    localStorage.setItem('animeAiUser', name);
+    showLoggedIn(name);
+    closeAuth();
+  }
+
+  function showLoggedIn(name) {
+    document.getElementById('userAvatar').textContent = name[0].toUpperCase();
+    document.getElementById('authBtn').textContent = '👤 ' + name;
+  }
+</script>
+
 </body>
 </html>
