@@ -550,4 +550,386 @@
   </div>
 
   <script>
-    const RENDER_URL = "
+    const RENDER_URL = "https://mai-telegram-bot-2.onrender.com";
+    const BOT_USERNAME = "Jeka_test_1234_bot";
+    const BOT_URL = `https://t.me/${BOT_USERNAME}`;
+
+    // =========================================================================
+    // ТВОЙ КАТАЛОГ — ПРОСТО ДОБАВЛЯЙ СЮДА ССЫЛКИ НА ФАЙЛЫ (ИЗ GITHUB / ИНТЕРНЕТА)
+    // paid: false -> бесплатно (кнопка Скачать)
+    // paid: true  -> платно (кнопка ведёт в Telegram-бота)
+    // =========================================================================
+    const VIDEO_ITEMS = [
+      {
+        title: "Denji & Reze — Ring Proposal (10s AI)",
+        desc: "Пример карточки видео. Замени src на прямую ссылку .mp4 из своего GitHub.",
+        src: "",
+        paid: false
+      },
+      {
+        title: "86: Eighty-Six — Edit Pack",
+        desc: "Премиум-ролик 9:16 в высоком качестве. Покупка через Telegram-бота.",
+        src: "",
+        paid: true,
+        price: "50 ⭐"
+      }
+    ];
+
+    const MUSIC_ITEMS = [
+      {
+        title: "Anime Synthwave Track (Demo)",
+        desc: "Замени src на прямую ссылку .mp3 из своего репозитория GitHub.",
+        src: "",
+        paid: false
+      },
+      {
+        title: "Orchestral Rock OST (Full)",
+        desc: "Полная версия трека — доступна через @Jeka_test_1234_bot.",
+        src: "",
+        paid: true,
+        price: "30 ⭐"
+      }
+    ];
+
+    const PHOTO_ITEMS = [
+      {
+        title: "Alya AI Art #1",
+        desc: "Бесплатные обои — можно скачать прямо с сайта.",
+        img: "https://via.placeholder.com/400x260/0f172a/38bdf8?text=Replace+with+Image+URL",
+        paid: false
+      },
+      {
+        title: "Exclusive Pack (4 HD Arts)",
+        desc: "Закрытая подборка в полном качестве без водяного знака.",
+        img: "https://via.placeholder.com/400x260/1e293b/f59e0b?text=Paid+Art+Pack",
+        paid: true,
+        price: "25 ⭐"
+      }
+    ];
+
+    const BLOG_ITEMS = [
+      {
+        title: "Запуск мини-приложения Анет AI",
+        desc: "Текстовый чат и генерация промптов работают прямо на сайте и в Telegram-боте."
+      },
+      {
+        title: "Как получить платные арты и видео",
+        desc: "Выбирай понравившийся пак и нажимай «Купить в боте» — откроется @Jeka_test_1234_bot."
+      }
+    ];
+
+    const LINK_ITEMS = [
+      {
+        title: "Telegram-бот Анет AI",
+        desc: "Чат, разбор фото и платные генерации (@Jeka_test_1234_bot).",
+        url: BOT_URL
+      },
+      {
+        title: "Канал zheka_webdev_hub",
+        desc: "Новости, промпты и обновления бота.",
+        url: "https://t.me/zheka_webdev_hub"
+      }
+    ];
+
+    // ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК
+    function switchTab(tabId, btn) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      if (btn) btn.classList.add('active');
+    }
+
+    // ОТКРЫТИЕ БОТА В ПРИЛОЖЕНИИ TELEGRAM
+    function openTelegramBot(e) {
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      if (isMobile) {
+        e.preventDefault();
+        window.location.href = `tg://resolve?domain=${BOT_USERNAME}`;
+        setTimeout(() => { window.open(BOT_URL, '_blank', 'noopener,noreferrer'); }, 700);
+        return false;
+      }
+      return true;
+    }
+
+    // ПОИСК ПО САЙТУ И В ИНТЕРНЕТЕ
+    function filterSiteContent() {
+      const q = document.getElementById('globalSearch').value.trim().toLowerCase();
+      document.querySelectorAll('.media-card').forEach(card => {
+        const text = card.innerText.toLowerCase();
+        card.style.display = (!q || text.includes(q)) ? 'flex' : 'none';
+      });
+    }
+
+    function searchInWeb() {
+      const q = document.getElementById('globalSearch').value.trim();
+      if (!q) return;
+      window.open(`https://www.google.com/search?q=${encodeURIComponent(q)}`, '_blank', 'noopener,noreferrer');
+    }
+
+    // УТИЛИТЫ БЕЗОПАСНОГО HTML И КЛИКАБЕЛЬНЫХ ССЫЛОК
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+
+    function linkify(text) {
+      const safe = escapeHtml(text);
+      return safe.replace(/(https?:\/\/[^\s]+|t\.me\/[^\s]+)/gi, match => {
+        const href = match.startsWith('http') ? match : 'https://' + match;
+        return `<a href="${href}" target="_blank" rel="noopener noreferrer">${match}</a>`;
+      });
+    }
+
+    // РЕНДЕР КАТАЛОГОВ
+    function renderAllCatalogs() {
+      // Video
+      document.getElementById('videoList').innerHTML = VIDEO_ITEMS.map((v, i) => `
+        <div class="media-card">
+          <div class="card-head">
+            <div class="card-title">🎬 ${escapeHtml(v.title)}</div>
+            <span class="${v.paid ? 'badge-paid' : 'badge-free'}">${v.paid ? (v.price || 'Paid') : 'Free'}</span>
+          </div>
+          <div class="card-desc">${escapeHtml(v.desc)}</div>
+          <div class="card-actions">
+            ${v.paid
+              ? `<a class="btn-sm btn-amber" href="${BOT_URL}" target="_blank" rel="noopener noreferrer">🔒 Купить в боте</a>`
+              : (v.src
+                  ? `<button type="button" class="btn-sm btn-blue" onclick="playVideoUrl('${v.src}')">▶️ Смотреть</button>
+                     <a class="btn-sm btn-green" href="${v.src}" download>⬇️ Скачать</a>`
+                  : `<span style="font-size:11.5px; color:#9ca3af;">Добавь ссылку .mp4</span>`)
+            }
+          </div>
+        </div>
+      `).join('');
+
+      // Music
+      document.getElementById('musicList').innerHTML = MUSIC_ITEMS.map(m => `
+        <div class="media-card">
+          <div class="card-head">
+            <div class="card-title">🎵 ${escapeHtml(m.title)}</div>
+            <span class="${m.paid ? 'badge-paid' : 'badge-free'}">${m.paid ? (m.price || 'Paid') : 'Free'}</span>
+          </div>
+          <div class="card-desc">${escapeHtml(m.desc)}</div>
+          <div class="card-actions">
+            ${m.paid
+              ? `<a class="btn-sm btn-amber" href="${BOT_URL}" target="_blank" rel="noopener noreferrer">🔒 Купить в боте</a>`
+              : (m.src
+                  ? `<button type="button" class="btn-sm btn-blue" onclick="playAudioUrl('${m.src}', '${escapeHtml(m.title)}')">▶️ Слушать</button>
+                     <a class="btn-sm btn-green" href="${m.src}" download>⬇️ Скачать</a>`
+                  : `<span style="font-size:11.5px; color:#9ca3af;">Добавь ссылку .mp3</span>`)
+            }
+          </div>
+        </div>
+      `).join('');
+
+      // Photos
+      document.getElementById('photoList').innerHTML = PHOTO_ITEMS.map(p => `
+        <div class="media-card">
+          <img src="${p.img}" alt="${escapeHtml(p.title)}">
+          <div class="card-head">
+            <div class="card-title">${escapeHtml(p.title)}</div>
+            <span class="${p.paid ? 'badge-paid' : 'badge-free'}">${p.paid ? (p.price || 'Paid') : 'Free'}</span>
+          </div>
+          <div class="card-desc">${escapeHtml(p.desc)}</div>
+          <div class="card-actions">
+            ${p.paid
+              ? `<a class="btn-sm btn-amber" href="${BOT_URL}" target="_blank" rel="noopener noreferrer">🔒 Купить в боте</a>`
+              : `<a class="btn-sm btn-green" href="${p.img}" download target="_blank" rel="noopener noreferrer">⬇️ Скачать</a>`
+            }
+          </div>
+        </div>
+      `).join('');
+
+      // Blogs
+      document.getElementById('blogList').innerHTML = BLOG_ITEMS.map(b => `
+        <div class="media-card">
+          <div class="card-title">📰 ${escapeHtml(b.title)}</div>
+          <div class="card-desc">${linkify(b.desc)}</div>
+        </div>
+      `).join('');
+
+      // Links
+      document.getElementById('linksList').innerHTML = LINK_ITEMS.map(l => `
+        <div class="media-card">
+          <div class="card-title">🔗 ${escapeHtml(l.title)}</div>
+          <div class="card-desc">${escapeHtml(l.desc)}</div>
+          <div class="card-actions">
+            <a class="btn-sm btn-blue" href="${l.url}" target="_blank" rel="noopener noreferrer">Открыть</a>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ВИДЕОПЛЕЕР И ПРОГРЕСС-БАР
+    const mainVideo = document.getElementById('mainVideo');
+    function playVideoUrl(url) {
+      document.getElementById('videoPlaceholder').style.display = 'none';
+      mainVideo.style.display = 'block';
+      mainVideo.src = url;
+      mainVideo.play();
+    }
+    function loadLocalVideo(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      playVideoUrl(URL.createObjectURL(file));
+    }
+    function togglePlay() {
+      if (!mainVideo.src) return;
+      mainVideo.paused ? mainVideo.play() : mainVideo.pause();
+    }
+    function formatTime(sec) {
+      if (!isFinite(sec)) return '00:00';
+      const m = Math.floor(sec / 60).toString().padStart(2, '0');
+      const s = Math.floor(sec % 60).toString().padStart(2, '0');
+      return `${m}:${s}`;
+    }
+    mainVideo.addEventListener('timeupdate', () => {
+      const pct = mainVideo.duration ? (mainVideo.currentTime / mainVideo.duration) * 100 : 0;
+      document.getElementById('videoProgress').style.width = `${pct}%`;
+      document.getElementById('videoTime').textContent = `${formatTime(mainVideo.currentTime)} / ${formatTime(mainVideo.duration)}`;
+    });
+    function seekVideo(e) {
+      if (!mainVideo.duration) return;
+      const rect = e.currentTarget.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      mainVideo.currentTime = ratio * mainVideo.duration;
+    }
+
+    // АУДИОПЛЕЕР
+    function playAudioUrl(url, title) {
+      const audio = document.getElementById('mainAudio');
+      document.getElementById('audioTitle').textContent = `🎧 Сейчас играет: ${title}`;
+      audio.src = url;
+      audio.play();
+    }
+    function loadLocalAudio(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      playAudioUrl(URL.createObjectURL(file), file.name);
+    }
+
+    // ЧАТ СООБЩЕСТВА (С КЛИКАБЕЛЬНЫМИ ССЫЛКАМИ)
+    function loadCommunityChat() {
+      const list = JSON.parse(localStorage.getItem('animeAiCommunity') || '[]');
+      const box = document.getElementById('communityMessages');
+      if (!list.length) {
+        box.innerHTML = `<div class="chat-msg"><div class="chat-msg-author">Система</div>Добро пожаловать! Попробуй написать сообщение или вставить ссылку вроде https://t.me/Jeka_test_1234_bot</div>`;
+        return;
+      }
+      box.innerHTML = list.map(m => `
+        <div class="chat-msg ${m.me ? 'me' : ''}">
+          <div class="chat-msg-author">${escapeHtml(m.author)}</div>
+          <div>${linkify(m.text)}</div>
+        </div>
+      `).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+    function sendCommunityMsg() {
+      const input = document.getElementById('communityInput');
+      const text = input.value.trim();
+      if (!text) return;
+      const profile = getSavedProfile();
+      const list = JSON.parse(localStorage.getItem('animeAiCommunity') || '[]');
+      list.push({ author: profile ? profile.name : 'Гость', text, me: true });
+      localStorage.setItem('animeAiCommunity', JSON.stringify(list));
+      input.value = '';
+      loadCommunityChat();
+    }
+
+    // AI-АССИСТЕНТ (РАБОТАЕТ ЧЕРЕЗ ТВОЙ RENDER /api/chat)
+    let lastFreeModel = 'free_groq';
+    function onAiModelChange() {
+      const sel = document.getElementById('aiModelSelect');
+      if (sel.value.startsWith('pro_')) {
+        appendAiMsg('Анет AI', `Эта модель доступна в Telegram-боте! Переходи: ${BOT_URL}`, false);
+        sel.value = lastFreeModel;
+      } else {
+        lastFreeModel = sel.value;
+      }
+    }
+    function appendAiMsg(author, text, isMe) {
+      const box = document.getElementById('aiMessages');
+      const div = document.createElement('div');
+      div.className = 'chat-msg' + (isMe ? ' me' : '');
+      div.innerHTML = `<div class="chat-msg-author">${escapeHtml(author)}</div><div>${linkify(text)}</div>`;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+      return div;
+    }
+    async function sendAiMsg() {
+      const input = document.getElementById('aiInput');
+      const btn = document.getElementById('aiSendBtn');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const model = document.getElementById('aiModelSelect').value;
+      appendAiMsg(getSavedProfile()?.name || 'Ты', text, true);
+      input.value = '';
+      btn.disabled = true;
+
+      const waitDiv = appendAiMsg('Анет AI', '⏳ Думаю...', false);
+      try {
+        const res = await fetch(`${RENDER_URL}/api/chat`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text, image: null, model, lang: 'ru' })
+        });
+        const data = await res.json();
+        waitDiv.querySelector('div:last-child').innerHTML = linkify(data.reply || 'Пустой ответ от сервера.');
+      } catch (e) {
+        waitDiv.querySelector('div:last-child').textContent = '⚠️ Нет связи с сервером Render. Попробуй позже или напиши в @Jeka_test_1234_bot.';
+      }
+      btn.disabled = false;
+    }
+
+    // ПРОФИЛЬ / ВХОД
+    let selectedAvatar = '😎';
+    function pickAvatar(btn) {
+      document.querySelectorAll('.avatar-opt').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      selectedAvatar = btn.dataset.av;
+    }
+    function getSavedProfile() {
+      try {
+        const raw = localStorage.getItem('animeAiProfile');
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) { return null; }
+    }
+    function showLoggedIn(profile) {
+      document.getElementById('userAvatar').textContent = profile.avatar || profile.name[0].toUpperCase();
+      document.getElementById('authBtn').textContent = `${profile.avatar || '👤'} ${profile.name}`;
+    }
+    function openAuth() {
+      const existing = getSavedProfile();
+      if (existing) {
+        if (confirm(`Выйти из профиля «${existing.name}»?`)) {
+          localStorage.removeItem('animeAiProfile');
+          location.reload();
+        }
+      } else {
+        document.getElementById('authModal').style.display = 'flex';
+      }
+    }
+    function closeAuth() {
+      document.getElementById('authModal').style.display = 'none';
+    }
+    function loginUser() {
+      const name = document.getElementById('loginInput').value.trim();
+      if (!name) return alert('Введи никнейм, Email или @telegram!');
+      const profile = { name, avatar: selectedAvatar };
+      localStorage.setItem('animeAiProfile', JSON.stringify(profile));
+      showLoggedIn(profile);
+      closeAuth();
+    }
+
+    // ИНИЦИАЛИЗАЦИЯ
+    window.addEventListener('DOMContentLoaded', () => {
+      const saved = getSavedProfile();
+      if (saved) showLoggedIn(saved);
+      renderAllCatalogs();
+      loadCommunityChat();
+    });
+  </script>
+</body>
+</html>
