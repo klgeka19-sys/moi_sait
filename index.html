@@ -51,7 +51,18 @@
     }
     .search-web-btn:hover { background: #dbeafe; }
 
-    .header-actions { display: flex; align-items: center; gap: 10px; }
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .lang-btn {
+      background: #0ea5e9;
+      color: #0b1120;
+      border: none;
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .lang-btn:hover { background: #38bdf8; }
     .avatar-circle {
       width: 34px; height: 34px; border-radius: 50%;
       background: #0f172a; color: #fff;
@@ -224,7 +235,7 @@
     .progress-fill { width: 0%; height: 100%; background: #1d6bf3; transition: width 0.1s linear; }
     .time-text { font-size: 12px; color: #6b7280; min-width: 85px; text-align: right; }
 
-    /* Сетки карточек (Видео, Музыка, Фото, Блоги, Ссылки) */
+    /* Сетки карточек */
     .items-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -269,8 +280,9 @@
     .btn-green { background: #10b981; color: #fff; }
     .btn-amber { background: #f59e0b; color: #111827; }
     .btn-outline { background: #f3f4f6; color: #111827; border: 1px solid #d1d5db; }
+    .btn-outline.has-photo { border-color: #1d6bf3; background: #dbeafe; }
 
-    /* Чат сообщества */
+    /* Чат */
     .chat-box {
       flex: 1;
       min-height: 280px;
@@ -297,20 +309,45 @@
       background: #dbeafe;
       border-color: #93c5fd;
     }
+    .chat-msg img {
+      max-width: 100%;
+      max-height: 180px;
+      border-radius: 8px;
+      margin-bottom: 6px;
+      display: block;
+    }
     .chat-msg-author { font-size: 11px; font-weight: 700; color: #1d6bf3; margin-bottom: 3px; }
     .chat-msg a { color: #0284c7; text-decoration: underline; }
+
+    .photo-preview-bar {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 10px;
+      background: #eff6ff;
+      border: 1px solid #93c5fd;
+      border-radius: 8px;
+      font-size: 12.5px;
+      color: #1e40af;
+    }
+    .photo-preview-bar.visible { display: flex; }
+    .photo-preview-bar img {
+      width: 38px; height: 38px; object-fit: cover; border-radius: 6px;
+    }
+
     .chat-input-row {
       display: flex;
       gap: 8px;
+      align-items: center;
     }
-    .chat-input-row input, .chat-input-row select {
+    .chat-input-row input[type="text"] {
+      flex: 1;
       padding: 10px 12px;
       border: 1px solid #d1d5db;
       border-radius: 8px;
       font-size: 14px;
       outline: none;
     }
-    .chat-input-row input { flex: 1; }
 
     /* AI-ассистент */
     .ai-model-select {
@@ -392,9 +429,10 @@
     <div class="search-bar">
       <span>🔍</span>
       <input type="text" id="globalSearch" placeholder="Поиск по сайту или Enter для Google..." oninput="filterSiteContent()" onkeydown="if(event.key==='Enter') searchInWeb()">
-      <button type="button" class="search-web-btn" onclick="searchInWeb()">В сеть</button>
+      <button type="button" class="search-web-btn" id="webSearchBtn" onclick="searchInWeb()">В сеть</button>
     </div>
     <div class="header-actions">
+      <button type="button" class="lang-btn" id="langBtn" onclick="switchSiteLang()">RU</button>
       <div class="avatar-circle" id="userAvatar">G</div>
       <button type="button" class="signin-btn" id="authBtn" onclick="openAuth()">👤 Sign In</button>
     </div>
@@ -403,13 +441,13 @@
   <!-- 2. ОСНОВНОЙ ЭКРАН -->
   <div class="main-wrapper">
     <aside class="sidebar">
-      <button type="button" class="nav-btn active" onclick="switchTab('video', this)">🎬 Video</button>
-      <button type="button" class="nav-btn" onclick="switchTab('music', this)">🎵 Music</button>
-      <button type="button" class="nav-btn" onclick="switchTab('photos', this)">🖼️ Photos</button>
-      <button type="button" class="nav-btn" onclick="switchTab('blogs', this)">📰 Blogs</button>
-      <button type="button" class="nav-btn" onclick="switchTab('chat', this)">💬 Community Chat</button>
-      <button type="button" class="nav-btn" onclick="switchTab('ai', this)">✨ AI Assistant</button>
-      <button type="button" class="nav-btn" onclick="switchTab('links', this)">📎 Links</button>
+      <button type="button" class="nav-btn active" id="nav_video" onclick="switchTab('video', this)">🎬 Video</button>
+      <button type="button" class="nav-btn" id="nav_music" onclick="switchTab('music', this)">🎵 Music</button>
+      <button type="button" class="nav-btn" id="nav_photos" onclick="switchTab('photos', this)">🖼️ Photos</button>
+      <button type="button" class="nav-btn" id="nav_blogs" onclick="switchTab('blogs', this)">📰 Blogs</button>
+      <button type="button" class="nav-btn" id="nav_chat" onclick="switchTab('chat', this)">💬 Community Chat</button>
+      <button type="button" class="nav-btn" id="nav_ai" onclick="switchTab('ai', this)">✨ AI Assistant</button>
+      <button type="button" class="nav-btn" id="nav_links" onclick="switchTab('links', this)">📎 Links</button>
     </aside>
 
     <main class="workspace">
@@ -417,9 +455,9 @@
       <!-- VIDEO -->
       <div id="video" class="tab-content active">
         <div class="workspace-top">
-          <div class="workspace-title">Video Player <span class="badge-ready">Ready</span></div>
+          <div class="workspace-title" id="title_video">Video Player <span class="badge-ready">Ready</span></div>
           <label class="upload-btn">
-            👁️ Предпросмотр с ПК
+            <span id="previewVideoLbl">👁️ Предпросмотр с ПК</span>
             <input type="file" accept="video/*" onchange="loadLocalVideo(event)">
           </label>
         </div>
@@ -432,7 +470,7 @@
           <div class="progress-bar" onclick="seekVideo(event)"><div class="progress-fill" id="videoProgress"></div></div>
           <span class="time-text" id="videoTime">00:00 / 00:00</span>
         </div>
-        <div class="info-note">
+        <div class="info-note" id="note_video">
           Чтобы видео было видно <b>всем и всегда</b> (не пропадало после перезагрузки), загрузи `.mp4` в свой репозиторий GitHub и укажи ссылку в списке <code>VIDEO_ITEMS</code> в коде.
         </div>
         <div class="items-grid" id="videoList"></div>
@@ -441,9 +479,9 @@
       <!-- MUSIC -->
       <div id="music" class="tab-content">
         <div class="workspace-top">
-          <div class="workspace-title">Music Player <span class="badge-ready">Ready</span></div>
+          <div class="workspace-title" id="title_music">Music Player <span class="badge-ready">Ready</span></div>
           <label class="upload-btn">
-            👁️ Предпросмотр MP3 с ПК
+            <span id="previewAudioLbl">👁️ Предпросмотр MP3 с ПК</span>
             <input type="file" accept="audio/*" onchange="loadLocalAudio(event)">
           </label>
         </div>
@@ -457,10 +495,10 @@
       <!-- PHOTOS -->
       <div id="photos" class="tab-content">
         <div class="workspace-top">
-          <div class="workspace-title">Photos & AI Art <span class="badge-ready">Галерея</span></div>
+          <div class="workspace-title" id="title_photos">Photos & AI Art <span class="badge-ready">Галерея</span></div>
         </div>
-        <div class="info-note">
-          Бесплатные картинки посетители могут скачать кнопкой <b>«Скачать»</b>, а платные ведут прямо в твоего бота <b>@Jeka_test_1234_bot</b>.
+        <div class="info-note" id="note_photos">
+          Бесплатные картинки скачиваются файлом по кнопке <b>«Скачать»</b>, а платные ведут прямо в твоего бота <b>@Jeka_test_1234_bot</b>.
         </div>
         <div class="items-grid" id="photoList"></div>
       </div>
@@ -468,7 +506,7 @@
       <!-- BLOGS -->
       <div id="blogs" class="tab-content">
         <div class="workspace-top">
-          <div class="workspace-title">Blogs & Posts</div>
+          <div class="workspace-title" id="title_blogs">Blogs & Posts</div>
         </div>
         <div class="items-grid" id="blogList"></div>
       </div>
@@ -476,15 +514,15 @@
       <!-- COMMUNITY CHAT -->
       <div id="chat" class="tab-content">
         <div class="workspace-top">
-          <div class="workspace-title">Community Chat <span class="badge-ready">Ссылки работают</span></div>
+          <div class="workspace-title" id="title_chat">Community Chat <span class="badge-ready">Links ON</span></div>
         </div>
-        <div class="info-note">
-          Вставленные ссылки (<code>https://...</code>, <code>t.me/...</code>) автоматически становятся кликабельными. Для общего чата между разными людьми позже можно подключить бесплатный Firebase или виджет комментариев Telegram.
+        <div class="info-note" id="note_chat">
+          Вставленные ссылки (<code>https://...</code>, <code>t.me/...</code>) автоматически становятся кликабельными.
         </div>
         <div class="chat-box" id="communityMessages"></div>
         <div class="chat-input-row">
           <input type="text" id="communityInput" placeholder="Напиши сообщение или вставь ссылку..." onkeydown="if(event.key==='Enter') sendCommunityMsg()">
-          <button type="button" class="btn-sm btn-blue" onclick="sendCommunityMsg()">Отправить</button>
+          <button type="button" class="btn-sm btn-blue" id="communitySendBtn" onclick="sendCommunityMsg()">Отправить</button>
         </div>
       </div>
 
@@ -494,7 +532,7 @@
           <div class="workspace-title">AI Assistant — Анет <span class="badge-ready">Live API</span></div>
           <select id="aiModelSelect" class="ai-model-select" onchange="onAiModelChange()">
             <option value="free_groq">GPT-OSS 120B (Free)</option>
-            <option value="nemotron">Nemotron VL (Free)</option>
+            <option value="nemotron">Nemotron VL (Free + Фото)</option>
             <option value="pro_perplexity">🔒 Perplexity Pro (в боте)</option>
             <option value="pro_video">🔒 Генерация видео (в боте)</option>
             <option value="pro_image">🔒 Генерация картинок (в боте)</option>
@@ -503,10 +541,19 @@
         <div class="chat-box" id="aiMessages">
           <div class="chat-msg">
             <div class="chat-msg-author">Анет AI</div>
-            Привет! Выбирай бесплатную модель сверху для текста и промптов, а для фото, генерации видео и Pro-моделей — переходи в <a href="https://t.me/Jeka_test_1234_bot" target="_blank">@Jeka_test_1234_bot</a>.
+            Привет! Выбирай <b>GPT-OSS 120B</b> для текста и промптов или прикрепи фото через <b>📎</b> (автоматически включится <b>Nemotron VL</b>). Платные генерации и видео — в <a href="https://t.me/Jeka_test_1234_bot" target="_blank" rel="noopener noreferrer">@Jeka_test_1234_bot</a>.
           </div>
         </div>
+
+        <div class="photo-preview-bar" id="aiPhotoPreview">
+          <img id="aiPreviewImg" alt="preview">
+          <span id="aiPreviewName" style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></span>
+          <button type="button" class="btn-sm btn-outline" onclick="clearAiPhoto()">✕</button>
+        </div>
+
         <div class="chat-input-row">
+          <input type="file" id="aiPhotoInput" accept="image/*" onchange="onAiPhotoSelect(event)">
+          <button type="button" class="btn-sm btn-outline" id="aiAttachBtn" onclick="document.getElementById('aiPhotoInput').click()" title="Прикрепить фото (Nemotron VL)">📎</button>
           <input type="text" id="aiInput" placeholder="Напиши запрос для ИИ или идею промпта..." onkeydown="if(event.key==='Enter') sendAiMsg()">
           <button type="button" class="btn-sm btn-blue" id="aiSendBtn" onclick="sendAiMsg()">Отправить</button>
         </div>
@@ -515,7 +562,7 @@
       <!-- LINKS -->
       <div id="links" class="tab-content">
         <div class="workspace-top">
-          <div class="workspace-title">Links & Prompts</div>
+          <div class="workspace-title" id="title_links">Links & Prompts</div>
         </div>
         <div class="items-grid" id="linksList"></div>
       </div>
@@ -532,9 +579,9 @@
   <!-- ОКНО ВХОДА / ПЕРСОНАЛИЗАЦИИ -->
   <div id="authModal" class="modal-overlay" onclick="if(event.target.id==='authModal') closeAuth()">
     <div class="modal-box">
-      <h3>Профиль</h3>
+      <h3 id="authModalTitle">Профиль</h3>
       <input type="text" id="loginInput" placeholder="Никнейм, Email или @telegram">
-      <div style="font-size:12px; color:#cbd5e1;">Выбери аватар:</div>
+      <div id="authAvatarLabel" style="font-size:12px; color:#cbd5e1;">Выбери аватар:</div>
       <div class="avatar-picker" id="avatarPicker">
         <button type="button" class="avatar-opt selected" data-av="😎" onclick="pickAvatar(this)">😎</button>
         <button type="button" class="avatar-opt" data-av="🔥" onclick="pickAvatar(this)">🔥</button>
@@ -543,8 +590,8 @@
         <button type="button" class="avatar-opt" data-av="🎬" onclick="pickAvatar(this)">🎬</button>
       </div>
       <div style="display:flex; gap:8px; justify-content:center; margin-top:4px;">
-        <button type="button" class="btn-sm btn-blue" onclick="loginUser()">Сохранить</button>
-        <button type="button" class="btn-sm btn-outline" onclick="closeAuth()">Отмена</button>
+        <button type="button" class="btn-sm btn-blue" id="authSaveBtn" onclick="loginUser()">Сохранить</button>
+        <button type="button" class="btn-sm btn-outline" id="authCancelBtn" onclick="closeAuth()">Отмена</button>
       </div>
     </div>
   </div>
@@ -555,9 +602,7 @@
     const BOT_URL = `https://t.me/${BOT_USERNAME}`;
 
     // =========================================================================
-    // ТВОЙ КАТАЛОГ — ПРОСТО ДОБАВЛЯЙ СЮДА ССЫЛКИ НА ФАЙЛЫ (ИЗ GITHUB / ИНТЕРНЕТА)
-    // paid: false -> бесплатно (кнопка Скачать)
-    // paid: true  -> платно (кнопка ведёт в Telegram-бота)
+    // КАТАЛОГ — ДОБАВЛЯЙ СЮДА ССЫЛКИ НА ФАЙЛЫ ИЗ СВОЕГО РЕПОЗИТОРИЯ GITHUB
     // =========================================================================
     const VIDEO_ITEMS = [
       {
@@ -594,7 +639,7 @@
     const PHOTO_ITEMS = [
       {
         title: "Alya AI Art #1",
-        desc: "Бесплатные обои — можно скачать прямо с сайта.",
+        desc: "Бесплатные обои — скачиваются файлом прямо с сайта.",
         img: "https://via.placeholder.com/400x260/0f172a/38bdf8?text=Replace+with+Image+URL",
         paid: false
       },
@@ -631,6 +676,156 @@
       }
     ];
 
+    // =========================================================================
+    // ЛОКАЛИЗАЦИЯ (RU / UA / EN)
+    // =========================================================================
+    let siteLang = 'ru';
+    const I18N = {
+      ru: {
+        search: 'Поиск по сайту или Enter для Google...',
+        webBtn: 'В сеть',
+        signIn: '👤 Войти',
+        nav: {
+          video: '🎬 Видео', music: '🎵 Музыка', photos: '🖼️ Фото',
+          blogs: '📰 Блог', chat: '💬 Чат', ai: '✨ AI Ассистент', links: '📎 Ссылки'
+        },
+        previewVideo: '👁️ Предпросмотр с ПК',
+        previewAudio: '👁️ Предпросмотр MP3 с ПК',
+        audioIdle: '🎧 Выбери трек из списка ниже',
+        audioPlaying: '🎧 Сейчас играет:',
+        noteVideo: 'Чтобы видео было видно <b>всем и всегда</b>, загрузи .mp4 в свой репозиторий GitHub и укажи ссылку в <code>VIDEO_ITEMS</code>.',
+        notePhotos: 'Бесплатные картинки скачиваются файлом по кнопке <b>«Скачать»</b>, а платные ведут в <b>@Jeka_test_1234_bot</b>.',
+        noteChat: 'Вставленные ссылки (<code>https://...</code>, <code>t.me/...</code>) автоматически становятся кликабельными.',
+        communityPlaceholder: 'Напиши сообщение или вставь ссылку...',
+        aiPlaceholder: 'Напиши запрос для ИИ или идею промпта...',
+        send: 'Отправить',
+        watch: '▶️ Смотреть',
+        listen: '▶️ Слушать',
+        download: '⬇️ Скачать',
+        buy: '🔒 Купить в боте',
+        open: 'Открыть',
+        thinking: '⏳ Думаю...',
+        emptyReply: 'Пустой ответ от сервера.',
+        netErr: '⚠️ Нет связи с сервером Render. Попробуй позже или напиши в @Jeka_test_1234_bot.',
+        photoErrCopied: '⚠️ Сервер сейчас не принял фото. Текст запроса скопирован — отправь фото вместе с ним в @Jeka_test_1234_bot.',
+        saveOpenHint: 'Картинка открыта в новой вкладке — нажми ПКМ (или зажми на телефоне) → «Сохранить изображение».',
+        authTitle: 'Профиль',
+        authPlaceholder: 'Никнейм, Email или @telegram',
+        authAvatar: 'Выбери аватар:',
+        save: 'Сохранить',
+        cancel: 'Отмена'
+      },
+      ua: {
+        search: 'Пошук по сайту або Enter для Google...',
+        webBtn: 'В мережу',
+        signIn: '👤 Увійти',
+        nav: {
+          video: '🎬 Відео', music: '🎵 Музика', photos: '🖼️ Фото',
+          blogs: '📰 Блог', chat: '💬 Чат', ai: '✨ AI Асистент', links: '📎 Посилання'
+        },
+        previewVideo: '👁️ Перегляд з ПК',
+        previewAudio: '👁️ Перегляд MP3 з ПК',
+        audioIdle: '🎧 Обери трек зі списку нижче',
+        audioPlaying: '🎧 Зараз грає:',
+        noteVideo: 'Щоб відео було видно <b>усім і завжди</b>, завантаж .mp4 у свій репозиторій GitHub і вкажи посилання в <code>VIDEO_ITEMS</code>.',
+        notePhotos: 'Безкоштовні картинки завантажуються файлом кнопкою <b>«Завантажити»</b>, а платні ведуть у <b>@Jeka_test_1234_bot</b>.',
+        noteChat: 'Вставлені посилання (<code>https://...</code>, <code>t.me/...</code>) автоматично стають клікабельними.',
+        communityPlaceholder: 'Напиши повідомлення або встав посилання...',
+        aiPlaceholder: 'Напиши запит для ШІ або ідею промпту...',
+        send: 'Надіслати',
+        watch: '▶️ Дивитись',
+        listen: '▶️ Слухати',
+        download: '⬇️ Завантажити',
+        buy: '🔒 Купити в боті',
+        open: 'Відкрити',
+        thinking: '⏳ Думаю...',
+        emptyReply: 'Порожня відповідь від сервера.',
+        netErr: '⚠️ Немає зв’язку з сервером Render. Спробуй пізніше або напиши в @Jeka_test_1234_bot.',
+        photoErrCopied: '⚠️ Сервер зараз не прийняв фото. Текст запиту скопійовано — надішли фото разом із ним у @Jeka_test_1234_bot.',
+        saveOpenHint: 'Картинка відкрита в новій вкладці — натисни ПКМ (або затисни на телефоні) → «Зберегти зображення».',
+        authTitle: 'Профіль',
+        authPlaceholder: 'Нікнейм, Email або @telegram',
+        authAvatar: 'Обери аватар:',
+        save: 'Зберегти',
+        cancel: 'Скасувати'
+      },
+      en: {
+        search: 'Search site or press Enter for Google...',
+        webBtn: 'Web',
+        signIn: '👤 Sign In',
+        nav: {
+          video: '🎬 Video', music: '🎵 Music', photos: '🖼️ Photos',
+          blogs: '📰 Blogs', chat: '💬 Community Chat', ai: '✨ AI Assistant', links: '📎 Links'
+        },
+        previewVideo: '👁️ Preview from PC',
+        previewAudio: '👁️ Preview MP3 from PC',
+        audioIdle: '🎧 Choose a track from the list below',
+        audioPlaying: '🎧 Now playing:',
+        noteVideo: 'To make videos visible <b>to everyone</b>, upload .mp4 to your GitHub repo and paste the link in <code>VIDEO_ITEMS</code>.',
+        notePhotos: 'Free images download as files via <b>Download</b>. Paid packs open <b>@Jeka_test_1234_bot</b>.',
+        noteChat: 'Pasted links (<code>https://...</code>, <code>t.me/...</code>) become clickable automatically.',
+        communityPlaceholder: 'Write a message or paste a link...',
+        aiPlaceholder: 'Write a prompt or ask AI...',
+        send: 'Send',
+        watch: '▶️ Watch',
+        listen: '▶️ Listen',
+        download: '⬇️ Download',
+        buy: '🔒 Buy in bot',
+        open: 'Open',
+        thinking: '⏳ Thinking...',
+        emptyReply: 'Empty response from server.',
+        netErr: '⚠️ Cannot reach Render server. Try later or message @Jeka_test_1234_bot.',
+        photoErrCopied: '⚠️ Server did not accept the image right now. Prompt copied — send it with the photo to @Jeka_test_1234_bot.',
+        saveOpenHint: 'Image opened in a new tab — right-click (or long-press on mobile) → Save image.',
+        authTitle: 'Profile',
+        authPlaceholder: 'Nickname, Email or @telegram',
+        authAvatar: 'Choose avatar:',
+        save: 'Save',
+        cancel: 'Cancel'
+      }
+    };
+
+    function applySiteLang() {
+      const t = I18N[siteLang];
+      document.documentElement.lang = siteLang === 'ua' ? 'uk' : siteLang;
+      document.getElementById('langBtn').textContent = siteLang.toUpperCase();
+      document.getElementById('globalSearch').placeholder = t.search;
+      document.getElementById('webSearchBtn').textContent = t.webBtn;
+      if (!getSavedProfile()) document.getElementById('authBtn').textContent = t.signIn;
+
+      Object.keys(t.nav).forEach(k => {
+        const el = document.getElementById('nav_' + k);
+        if (el) el.textContent = t.nav[k];
+      });
+
+      document.getElementById('previewVideoLbl').textContent = t.previewVideo;
+      document.getElementById('previewAudioLbl').textContent = t.previewAudio;
+      document.getElementById('note_video').innerHTML = t.noteVideo;
+      document.getElementById('note_photos').innerHTML = t.notePhotos;
+      document.getElementById('note_chat').innerHTML = t.noteChat;
+      document.getElementById('communityInput').placeholder = t.communityPlaceholder;
+      document.getElementById('communitySendBtn').textContent = t.send;
+      document.getElementById('aiInput').placeholder = t.aiPlaceholder;
+      document.getElementById('aiSendBtn').textContent = t.send;
+
+      document.getElementById('authModalTitle').textContent = t.authTitle;
+      document.getElementById('loginInput').placeholder = t.authPlaceholder;
+      document.getElementById('authAvatarLabel').textContent = t.authAvatar;
+      document.getElementById('authSaveBtn').textContent = t.save;
+      document.getElementById('authCancelBtn').textContent = t.cancel;
+
+      const audioEl = document.getElementById('mainAudio');
+      if (!audioEl.src) document.getElementById('audioTitle').textContent = t.audioIdle;
+
+      renderAllCatalogs();
+    }
+
+    function switchSiteLang() {
+      siteLang = siteLang === 'ru' ? 'ua' : (siteLang === 'ua' ? 'en' : 'ru');
+      localStorage.setItem('animeAiLang', siteLang);
+      applySiteLang();
+    }
+
     // ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК
     function switchTab(tabId, btn) {
       document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
@@ -651,7 +846,7 @@
       return true;
     }
 
-    // ПОИСК ПО САЙТУ И В ИНТЕРНЕТЕ
+    // ПОИСК ПО САЙТУ И В GOOGLE
     function filterSiteContent() {
       const q = document.getElementById('globalSearch').value.trim().toLowerCase();
       document.querySelectorAll('.media-card').forEach(card => {
@@ -666,13 +861,12 @@
       window.open(`https://www.google.com/search?q=${encodeURIComponent(q)}`, '_blank', 'noopener,noreferrer');
     }
 
-    // УТИЛИТЫ БЕЗОПАСНОГО HTML И КЛИКАБЕЛЬНЫХ ССЫЛОК
+    // БЕЗОПАСНЫЙ HTML И ССЫЛКИ
     function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, s => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
       }[s]));
     }
-
     function linkify(text) {
       const safe = escapeHtml(text);
       return safe.replace(/(https?:\/\/[^\s]+|t\.me\/[^\s]+)/gi, match => {
@@ -680,11 +874,37 @@
         return `<a href="${href}" target="_blank" rel="noopener noreferrer">${match}</a>`;
       });
     }
+    function copyText(str) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(str).catch(() => {});
+      }
+    }
+
+    // НАДЁЖНОЕ СКАЧИВАНИЕ КАРТИНОК ФАЙЛОМ
+    async function downloadImageFile(url, filename) {
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const blob = await res.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = filename || 'anime-ai-art.jpg';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(blobUrl);
+      } catch (err) {
+        window.open(url, '_blank', 'noopener,noreferrer');
+        alert(I18N[siteLang].saveOpenHint);
+      }
+    }
 
     // РЕНДЕР КАТАЛОГОВ
     function renderAllCatalogs() {
-      // Video
-      document.getElementById('videoList').innerHTML = VIDEO_ITEMS.map((v, i) => `
+      const t = I18N[siteLang];
+
+      document.getElementById('videoList').innerHTML = VIDEO_ITEMS.map(v => `
         <div class="media-card">
           <div class="card-head">
             <div class="card-title">🎬 ${escapeHtml(v.title)}</div>
@@ -693,17 +913,16 @@
           <div class="card-desc">${escapeHtml(v.desc)}</div>
           <div class="card-actions">
             ${v.paid
-              ? `<a class="btn-sm btn-amber" href="${BOT_URL}" target="_blank" rel="noopener noreferrer">🔒 Купить в боте</a>`
+              ? `<a class="btn-sm btn-amber" href="${BOT_URL}" target="_blank" rel="noopener noreferrer">${t.buy}</a>`
               : (v.src
-                  ? `<button type="button" class="btn-sm btn-blue" onclick="playVideoUrl('${v.src}')">▶️ Смотреть</button>
-                     <a class="btn-sm btn-green" href="${v.src}" download>⬇️ Скачать</a>`
-                  : `<span style="font-size:11.5px; color:#9ca3af;">Добавь ссылку .mp4</span>`)
+                  ? `<button type="button" class="btn-sm btn-blue" onclick="playVideoUrl('${v.src}')">${t.watch}</button>
+                     <a class="btn-sm btn-green" href="${v.src}" download>${t.download}</a>`
+                  : `<span style="font-size:11.5px; color:#9ca3af;">.mp4 URL</span>`)
             }
           </div>
         </div>
       `).join('');
 
-      // Music
       document.getElementById('musicList').innerHTML = MUSIC_ITEMS.map(m => `
         <div class="media-card">
           <div class="card-head">
@@ -713,35 +932,36 @@
           <div class="card-desc">${escapeHtml(m.desc)}</div>
           <div class="card-actions">
             ${m.paid
-              ? `<a class="btn-sm btn-amber" href="${BOT_URL}" target="_blank" rel="noopener noreferrer">🔒 Купить в боте</a>`
+              ? `<a class="btn-sm btn-amber" href="${BOT_URL}" target="_blank" rel="noopener noreferrer">${t.buy}</a>`
               : (m.src
-                  ? `<button type="button" class="btn-sm btn-blue" onclick="playAudioUrl('${m.src}', '${escapeHtml(m.title)}')">▶️ Слушать</button>
-                     <a class="btn-sm btn-green" href="${m.src}" download>⬇️ Скачать</a>`
-                  : `<span style="font-size:11.5px; color:#9ca3af;">Добавь ссылку .mp3</span>`)
+                  ? `<button type="button" class="btn-sm btn-blue" onclick="playAudioUrl('${m.src}', '${escapeHtml(m.title)}')">${t.listen}</button>
+                     <a class="btn-sm btn-green" href="${m.src}" download>${t.download}</a>`
+                  : `<span style="font-size:11.5px; color:#9ca3af;">.mp3 URL</span>`)
             }
           </div>
         </div>
       `).join('');
 
-      // Photos
-      document.getElementById('photoList').innerHTML = PHOTO_ITEMS.map(p => `
-        <div class="media-card">
-          <img src="${p.img}" alt="${escapeHtml(p.title)}">
-          <div class="card-head">
-            <div class="card-title">${escapeHtml(p.title)}</div>
-            <span class="${p.paid ? 'badge-paid' : 'badge-free'}">${p.paid ? (p.price || 'Paid') : 'Free'}</span>
+      document.getElementById('photoList').innerHTML = PHOTO_ITEMS.map(p => {
+        const safeName = escapeHtml(p.title).replace(/[^a-zA-Z0-9а-яА-ЯёЁ_-]+/g, '_') + '.jpg';
+        return `
+          <div class="media-card">
+            <img src="${p.img}" alt="${escapeHtml(p.title)}">
+            <div class="card-head">
+              <div class="card-title">${escapeHtml(p.title)}</div>
+              <span class="${p.paid ? 'badge-paid' : 'badge-free'}">${p.paid ? (p.price || 'Paid') : 'Free'}</span>
+            </div>
+            <div class="card-desc">${escapeHtml(p.desc)}</div>
+            <div class="card-actions">
+              ${p.paid
+                ? `<a class="btn-sm btn-amber" href="${BOT_URL}" target="_blank" rel="noopener noreferrer">${t.buy}</a>`
+                : `<button type="button" class="btn-sm btn-green" onclick="downloadImageFile('${p.img}', '${safeName}')">${t.download}</button>`
+              }
+            </div>
           </div>
-          <div class="card-desc">${escapeHtml(p.desc)}</div>
-          <div class="card-actions">
-            ${p.paid
-              ? `<a class="btn-sm btn-amber" href="${BOT_URL}" target="_blank" rel="noopener noreferrer">🔒 Купить в боте</a>`
-              : `<a class="btn-sm btn-green" href="${p.img}" download target="_blank" rel="noopener noreferrer">⬇️ Скачать</a>`
-            }
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
 
-      // Blogs
       document.getElementById('blogList').innerHTML = BLOG_ITEMS.map(b => `
         <div class="media-card">
           <div class="card-title">📰 ${escapeHtml(b.title)}</div>
@@ -749,19 +969,20 @@
         </div>
       `).join('');
 
-      // Links
       document.getElementById('linksList').innerHTML = LINK_ITEMS.map(l => `
         <div class="media-card">
           <div class="card-title">🔗 ${escapeHtml(l.title)}</div>
           <div class="card-desc">${escapeHtml(l.desc)}</div>
           <div class="card-actions">
-            <a class="btn-sm btn-blue" href="${l.url}" target="_blank" rel="noopener noreferrer">Открыть</a>
+            <a class="btn-sm btn-blue" href="${l.url}" target="_blank" rel="noopener noreferrer">${t.open}</a>
           </div>
         </div>
       `).join('');
+
+      filterSiteContent();
     }
 
-    // ВИДЕОПЛЕЕР И ПРОГРЕСС-БАР
+    // ВИДЕОПЛЕЕР
     const mainVideo = document.getElementById('mainVideo');
     function playVideoUrl(url) {
       document.getElementById('videoPlaceholder').style.display = 'none';
@@ -799,7 +1020,7 @@
     // АУДИОПЛЕЕР
     function playAudioUrl(url, title) {
       const audio = document.getElementById('mainAudio');
-      document.getElementById('audioTitle').textContent = `🎧 Сейчас играет: ${title}`;
+      document.getElementById('audioTitle').textContent = `${I18N[siteLang].audioPlaying} ${title}`;
       audio.src = url;
       audio.play();
     }
@@ -809,12 +1030,12 @@
       playAudioUrl(URL.createObjectURL(file), file.name);
     }
 
-    // ЧАТ СООБЩЕСТВА (С КЛИКАБЕЛЬНЫМИ ССЫЛКАМИ)
+    // ЧАТ СООБЩЕСТВА
     function loadCommunityChat() {
       const list = JSON.parse(localStorage.getItem('animeAiCommunity') || '[]');
       const box = document.getElementById('communityMessages');
       if (!list.length) {
-        box.innerHTML = `<div class="chat-msg"><div class="chat-msg-author">Система</div>Добро пожаловать! Попробуй написать сообщение или вставить ссылку вроде https://t.me/Jeka_test_1234_bot</div>`;
+        box.innerHTML = `<div class="chat-msg"><div class="chat-msg-author">System</div>Добро пожаловать! Попробуй написать сообщение или вставить ссылку вроде https://t.me/Jeka_test_1234_bot</div>`;
         return;
       }
       box.innerHTML = list.map(m => `
@@ -837,8 +1058,10 @@
       loadCommunityChat();
     }
 
-    // AI-АССИСТЕНТ (РАБОТАЕТ ЧЕРЕЗ ТВОЙ RENDER /api/chat)
+    // AI-АССИСТЕНТ + СКРЕПКА ДЛЯ NEMOTRON VL
     let lastFreeModel = 'free_groq';
+    let aiAttachedPhoto = null;
+
     function onAiModelChange() {
       const sel = document.getElementById('aiModelSelect');
       if (sel.value.startsWith('pro_')) {
@@ -848,37 +1071,91 @@
         lastFreeModel = sel.value;
       }
     }
-    function appendAiMsg(author, text, isMe) {
+
+    function onAiPhotoSelect(e) {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        aiAttachedPhoto = ev.target.result;
+        document.getElementById('aiPreviewImg').src = aiAttachedPhoto;
+        document.getElementById('aiPreviewName').textContent = file.name || 'image.jpg';
+        document.getElementById('aiPhotoPreview').classList.add('visible');
+        document.getElementById('aiAttachBtn').classList.add('has-photo');
+
+        // Автоматически переключаемся на Nemotron VL (читает картинки)
+        const sel = document.getElementById('aiModelSelect');
+        if (sel.value === 'free_groq') {
+          sel.value = 'nemotron';
+          lastFreeModel = 'nemotron';
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearAiPhoto() {
+      aiAttachedPhoto = null;
+      document.getElementById('aiPhotoPreview').classList.remove('visible');
+      document.getElementById('aiPreviewImg').src = '';
+      document.getElementById('aiAttachBtn').classList.remove('has-photo');
+    }
+
+    function appendAiMsg(author, text, isMe, imgUrl) {
       const box = document.getElementById('aiMessages');
       const div = document.createElement('div');
       div.className = 'chat-msg' + (isMe ? ' me' : '');
-      div.innerHTML = `<div class="chat-msg-author">${escapeHtml(author)}</div><div>${linkify(text)}</div>`;
+      const imgHtml = imgUrl ? `<img src="${imgUrl}" alt="attached">` : '';
+      div.innerHTML = `<div class="chat-msg-author">${escapeHtml(author)}</div>${imgHtml}<div>${linkify(text)}</div>`;
       box.appendChild(div);
       box.scrollTop = box.scrollHeight;
       return div;
     }
+
     async function sendAiMsg() {
       const input = document.getElementById('aiInput');
       const btn = document.getElementById('aiSendBtn');
+      const t = I18N[siteLang];
       const text = input.value.trim();
-      if (!text) return;
+      const photoToSend = aiAttachedPhoto;
+
+      if (!text && !photoToSend) return;
 
       const model = document.getElementById('aiModelSelect').value;
-      appendAiMsg(getSavedProfile()?.name || 'Ты', text, true);
+      const promptText = text || 'Опиши, что на картинке.';
+
+      appendAiMsg(getSavedProfile()?.name || 'Ты', promptText, true, photoToSend);
       input.value = '';
+      clearAiPhoto();
       btn.disabled = true;
 
-      const waitDiv = appendAiMsg('Анет AI', '⏳ Думаю...', false);
+      const waitDiv = appendAiMsg('Анет AI', t.thinking, false);
       try {
         const res = await fetch(`${RENDER_URL}/api/chat`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ text, image: null, model, lang: 'ru' })
+          body: JSON.stringify({
+            text: promptText,
+            image: photoToSend || null,
+            model: model,
+            lang: siteLang
+          })
         });
-        const data = await res.json();
-        waitDiv.querySelector('div:last-child').innerHTML = linkify(data.reply || 'Пустой ответ от сервера.');
+
+        if (!res.ok) {
+          if (photoToSend) {
+            copyText(promptText);
+            waitDiv.querySelector('div:last-child').innerHTML = linkify(t.photoErrCopied);
+          } else {
+            waitDiv.querySelector('div:last-child').innerHTML = linkify(`${t.netErr} (HTTP ${res.status})`);
+          }
+        } else {
+          const data = await res.json();
+          waitDiv.querySelector('div:last-child').innerHTML = linkify(data.reply || t.emptyReply);
+        }
       } catch (e) {
-        waitDiv.querySelector('div:last-child').textContent = '⚠️ Нет связи с сервером Render. Попробуй позже или напиши в @Jeka_test_1234_bot.';
+        if (photoToSend) copyText(promptText);
+        waitDiv.querySelector('div:last-child').innerHTML = linkify(photoToSend ? t.photoErrCopied : t.netErr);
       }
       btn.disabled = false;
     }
@@ -925,9 +1202,11 @@
 
     // ИНИЦИАЛИЗАЦИЯ
     window.addEventListener('DOMContentLoaded', () => {
+      const savedLang = localStorage.getItem('animeAiLang');
+      if (savedLang && I18N[savedLang]) siteLang = savedLang;
       const saved = getSavedProfile();
       if (saved) showLoggedIn(saved);
-      renderAllCatalogs();
+      applySiteLang();
       loadCommunityChat();
     });
   </script>
